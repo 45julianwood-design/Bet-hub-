@@ -1,0 +1,1722 @@
+<!doctype html>
+<html lang="en">
+  <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <title>BetHub Directory</title>
+      <script src="https://cdn.tailwindcss.com"></script>
+      <script src="https://unpkg.com/lucide@latest"></script>
+      <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+      body {
+          font-family: "Inter", sans-serif;
+          background-color: #09090b;
+          color: #fafafa;
+          -webkit-tap-highlight-color: transparent;
+      }
+      .shimmer {
+          background: linear-gradient(90deg, #18181b 25%, #27272a 50%, #18181b 75%);
+          background-size: 200% 100%;
+          animation: shimmer 1.5s infinite;
+      }
+      @keyframes shimmer {
+          0% {
+        background-position: 200% 0;
+          }
+          100% {
+        background-position: -200% 0;
+          }
+      }
+      .hide-scrollbar::-webkit-scrollbar {
+          display: none;
+      }
+      .hide-scrollbar {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+      }
+      .safe-bottom {
+          padding-bottom: env(safe-area-inset-bottom);
+      }
+      .site-card {
+          content-visibility: auto;
+          contain-intrinsic-size: 1px 120px;
+      }
+      </style>
+  </head>
+  <body class="min-h-screen bg-zinc-950 text-zinc-100 antialiased selection:bg-emerald-500/30">
+      
+      <div id="login-screen" class="fixed inset-0 z-[120] bg-zinc-950 flex items-center justify-center p-6 hidden overflow-y-auto">
+      <div class="max-w-md w-full space-y-8 py-12">
+          <div class="text-center space-y-4">
+        <div class="w-20 h-20 bg-emerald-500/10 rounded-3xl flex items-center justify-center mx-auto shadow-2xl shadow-emerald-500/10">
+            <i data-lucide="shield-check" class="w-10 h-10 text-emerald-500"></i>
+        </div>
+        <div class="space-y-1">
+            <h1 id="login-title" class="text-3xl font-bold text-white tracking-tight">Welcome Back</h1>
+            <p id="login-subtitle" class="text-zinc-400 text-sm">Secure access to your betting directory</p>
+        </div>
+          </div>
+          <div class="bg-zinc-900/50 border border-zinc-800 rounded-3xl p-8 space-y-6 backdrop-blur-sm relative overflow-hidden">
+        
+        <div id="auth-overlay" class="absolute inset-0 bg-zinc-950/90 backdrop-blur-md z-50 flex flex-col items-center justify-center space-y-4 hidden">
+            <div class="relative">
+        <div class="w-16 h-16 border-4 border-emerald-500/20 border-t-emerald-500 rounded-full animate-spin"></div>
+        <i data-lucide="shield-check" class="absolute inset-0 m-auto w-6 h-6 text-emerald-500 animate-pulse"></i>
+            </div>
+            <div class="text-center">
+        <p id="auth-overlay-text" class="text-emerald-500 font-mono text-xs uppercase tracking-widest">Encrypting Data...</p>
+        <p class="text-zinc-600 text-[10px] mt-1">AES-256 Simulation Active</p>
+            </div>
+        </div>
+        
+        <div class="flex p-1 bg-zinc-950 rounded-xl border border-zinc-800">
+            <button onclick="setLoginMode('login')" id="mode-login" class="flex-1 py-2 text-xs font-bold rounded-lg transition-all bg-zinc-800 text-white">Login</button>
+            <button onclick="setLoginMode('signup')" id="mode-signup" class="flex-1 py-2 text-xs font-bold rounded-lg transition-all text-zinc-500 hover:text-zinc-300">Sign Up</button>
+        </div>
+        <div class="space-y-4">
+            <div class="space-y-2">
+        <div class="flex items-center justify-between ml-1">
+            <label class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">Email Address</label>
+        </div>
+        <div class="relative">
+            <i data-lucide="mail" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500"></i>
+            <input
+                type="email"
+                id="login-email"
+                placeholder="name@example.com"
+                oninput="checkEmailVault()"
+                class="w-full bg-zinc-950 border border-zinc-800 rounded-xl py-3.5 pl-11 pr-4 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all"
+            />
+        </div>
+            </div>
+            <div class="space-y-2">
+        <label class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest ml-1">Password</label>
+        <div class="relative">
+            <i data-lucide="key-round" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500"></i>
+            <input
+                type="password"
+                id="login-password"
+                placeholder="••••••••"
+                class="w-full bg-zinc-950 border border-zinc-800 rounded-xl py-3.5 pl-11 pr-4 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all"
+            />
+        </div>
+            </div>
+            <div id="confirm-pass-container" class="space-y-2 hidden">
+        <label class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest ml-1">Confirm Password</label>
+        <div class="relative">
+            <i data-lucide="shield-check" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500"></i>
+            <input
+                type="password"
+                id="login-confirm-password"
+                placeholder="••••••••"
+                class="w-full bg-zinc-950 border border-zinc-800 rounded-xl py-3.5 pl-11 pr-4 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all"
+            />
+        </div>
+            </div>
+            <div class="flex items-center justify-between px-1">
+        <div class="flex items-center gap-2">
+            <input type="checkbox" id="remember-password" class="w-4 h-4 bg-zinc-950 border-zinc-800 rounded accent-emerald-500 cursor-pointer" />
+            <label for="remember-password" class="text-[11px] text-zinc-500 cursor-pointer select-none">Remember me</label>
+        </div>
+        <button onclick="recoverPassword()" class="text-[11px] text-emerald-500 font-medium hover:underline">Forgot password?</button>
+            </div>
+            <button
+        id="auth-submit-btn"
+        onclick="handleAuth()"
+        class="w-full py-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition-all shadow-lg shadow-emerald-600/20 active:scale-[0.98] flex items-center justify-center gap-2"
+            >
+        <span id="auth-btn-text">Sign In</span>
+        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+        </div>
+        <div class="relative py-2">
+            <div class="absolute inset-0 flex items-center">
+        <div class="w-full border-t border-zinc-800"></div>
+            </div>
+            <div class="relative flex justify-center text-[10px] uppercase tracking-widest">
+        <span class="bg-zinc-900 px-3 text-zinc-500">Or secure access</span>
+            </div>
+        </div>
+        <button
+            id="fingerprint-btn"
+            onclick="handleFingerprintLogin()"
+            class="w-full py-3.5 bg-zinc-950 border border-zinc-800 hover:bg-zinc-800 text-white text-sm font-bold rounded-xl flex items-center justify-center gap-3 transition-all active:scale-[0.98]"
+        >
+            <i data-lucide="fingerprint" class="w-5 h-5 text-emerald-500"></i>
+            Login with Biometrics
+        </button>
+          </div>
+          <p class="text-center text-[10px] text-zinc-600 leading-relaxed px-8">
+        By continuing, you agree to BetHub's
+        <span class="text-zinc-500 underline cursor-pointer">Terms of Service</span>
+        and confirm you are 18+ years of age.
+          </p>
+      </div>
+      </div>
+      
+      <div id="age-gate" class="fixed inset-0 z-[100] bg-zinc-950 flex items-center justify-center p-6 hidden">
+      <div class="max-w-md w-full space-y-8 text-center">
+          <div class="w-20 h-20 bg-emerald-500/10 rounded-3xl flex items-center justify-center mx-auto">
+        <i data-lucide="shield-alert" class="w-10 h-10 text-emerald-500"></i>
+          </div>
+          <div class="space-y-2">
+        <h1 class="text-3xl font-bold text-white">Age Verification</h1>
+        <p class="text-zinc-400">You must be at least 18 years old to access this directory.</p>
+          </div>
+          <div class="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6 text-left text-sm text-zinc-500 space-y-4">
+        <p><strong>Disclaimer:</strong> This app is a directory for informational purposes only. We do not facilitate gambling. Please bet responsibly.</p>
+          </div>
+          <button onclick="verifyAge()" class="w-full py-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition-colors">I am 18 or older - Enter</button>
+      </div>
+      </div>
+      
+      <div id="app-container" class="hidden">
+      
+      <div id="tab-discover" class="pb-32">
+          <header class="sticky top-0 p-6 space-y-4 bg-zinc-950/80 backdrop-blur-lg z-30 border-b border-zinc-900">
+        <div class="flex items-center justify-between">
+            <h1 class="text-2xl font-bold text-white flex items-center gap-2">
+        <i data-lucide="layout-grid" class="w-6 h-6 text-emerald-500"></i>
+        BetHub
+            </h1>
+            <button id="loc-btn" onclick="detectLocation()" class="text-xs font-bold text-emerald-500 bg-emerald-500/10 px-3 py-1.5 rounded-full flex items-center gap-1">
+        <i data-lucide="map-pin" class="w-3 h-3"></i>
+        <span>Detect Location</span>
+            </button>
+        </div>
+        <div class="relative">
+            <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500"></i>
+            <input
+        type="text"
+        id="search"
+        oninput="render()"
+        placeholder="Search by name, license (e.g., GGC), or payment (e.g., Crypto)..."
+        class="w-full bg-zinc-900 border border-zinc-800 rounded-xl py-3 pl-12 pr-4 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50 text-sm"
+            />
+        </div>
+        <div id="cats" class="flex gap-2 overflow-x-auto hide-scrollbar py-1"></div>
+          </header>
+          <div id="site-list" class="px-6 py-6 grid gap-4"></div>
+          <div class="px-6 pb-28 text-center">
+        <p class="text-[10px] text-zinc-600 leading-relaxed max-w-xs mx-auto">BetHub is an informational directory. Gambling involves risk. Please gamble responsibly. 18+ Only.</p>
+          </div>
+      </div>
+      
+      <div id="tab-favorites" class="pb-32 hidden">
+          <header class="sticky top-0 p-6 bg-zinc-950/80 backdrop-blur-lg z-30 border-b border-zinc-900">
+        <h1 class="text-2xl font-bold text-white">Favorites</h1>
+        <p class="text-zinc-500 text-sm">Your saved betting sites</p>
+          </header>
+          <div id="fav-list" class="px-6 py-6 grid gap-4"></div>
+          <div class="px-6 pb-28 text-center">
+        <p class="text-[10px] text-zinc-600 leading-relaxed max-w-xs mx-auto">BetHub is an informational directory. Gambling involves risk. Please gamble responsibly. 18+ Only.</p>
+          </div>
+      </div>
+      
+      <div id="tab-about" class="p-6 pb-32 hidden">
+          <div class="text-center space-y-4 py-8">
+        <div class="w-20 h-20 bg-emerald-500/10 rounded-3xl flex items-center justify-center mx-auto">
+            <i data-lucide="info" class="w-10 h-10 text-emerald-500"></i>
+        </div>
+        <h1 class="text-3xl font-bold text-white">About BetHub</h1>
+        <p class="text-zinc-400">The ultimate directory for licensed betting sites.</p>
+        <div id="user-badge" class="inline-flex items-center gap-2 px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-full text-xs text-zinc-500">
+            <i data-lucide="user" class="w-3 h-3"></i>
+            <span id="display-email"></span>
+        </div>
+          </div>
+          <div class="space-y-6 mt-8">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-3">
+            <h3 class="font-bold text-white flex items-center gap-2">
+        <i data-lucide="shield-check" class="w-5 h-5 text-emerald-500"></i>
+        Our Mission
+            </h3>
+            <p class="text-zinc-400 text-sm leading-relaxed">
+        We provide a curated list of licensed and reputable online betting platforms to help users make informed choices. We prioritize safety, licensing, and user experience.
+            </p>
+        </div>
+        <div class="bg-rose-500/10 border border-rose-500/20 rounded-2xl p-6 space-y-4">
+            <h3 class="font-bold text-rose-500 flex items-center gap-2">
+        <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        Responsible Gambling Advisory
+            </h3>
+            <p class="text-zinc-300 text-sm leading-relaxed font-medium">Gambling involves significant risk and should be treated as a form of entertainment, not a way to make money.</p>
+            <ul class="text-zinc-400 text-xs space-y-2 list-disc pl-4">
+        <li>Never bet more than you can afford to lose.</li>
+        <li>Set time and deposit limits before you start.</li>
+        <li>Don't chase your losses.</li>
+        <li>Avoid gambling when stressed, depressed, or under the influence.</li>
+            </ul>
+            <div class="pt-2">
+        <p class="text-zinc-500 text-[10px] uppercase font-bold tracking-wider mb-2">Need Help?</p>
+        <p class="text-zinc-400 text-xs">
+            If you feel you are losing control, please seek help from professional organizations such as BeGambleAware or your local support services.
+        </p>
+            </div>
+        </div>
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-3">
+            <h3 class="font-bold text-zinc-500 text-xs uppercase tracking-widest">Legal Disclaimer</h3>
+            <p class="text-zinc-500 text-[11px] leading-relaxed">
+        BetHub is an independent directory and information service. We do not operate any gambling services ourselves. While we strive to keep information accurate, we are not
+        responsible for errors or changes in third-party site terms. Users must ensure they comply with local laws and are of legal age (18+) before participating in any betting
+        activities.
+            </p>
+        </div>
+        <button
+            onclick="logout()"
+            class="w-full py-4 bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 text-rose-500 font-bold rounded-xl flex items-center justify-center gap-2 transition-colors"
+        >
+            <i data-lucide="log-out" class="w-5 h-5"></i>
+            Logout from App
+        </button>
+        <button
+            onclick="
+        localStorage.clear();
+        location.reload();
+            "
+            class="w-full py-2 text-zinc-700 text-[10px] uppercase font-bold tracking-widest hover:text-zinc-500 transition-colors"
+        >
+            Reset All App Data
+        </button>
+          </div>
+      </div>
+      
+      <nav class="fixed bottom-0 left-0 right-0 bg-zinc-950/90 backdrop-blur-lg border-t border-zinc-800 px-6 py-4 flex justify-around items-center z-50 safe-bottom">
+          <button onclick="switchTab('discover')" id="nav-discover" class="flex flex-col items-center gap-1 text-emerald-500">
+        <i data-lucide="compass" class="w-6 h-6"></i>
+        <span class="text-[10px] font-bold uppercase tracking-widest">Discover</span>
+          </button>
+          <button onclick="switchTab('favorites')" id="nav-favorites" class="flex flex-col items-center gap-1 text-zinc-500">
+        <i data-lucide="heart" class="w-6 h-6"></i>
+        <span class="text-[10px] font-bold uppercase tracking-widest">Favorites</span>
+          </button>
+          <button onclick="switchTab('about')" id="nav-about" class="flex flex-col items-center gap-1 text-zinc-500">
+        <i data-lucide="info" class="w-6 h-6"></i>
+        <span class="text-[10px] font-bold uppercase tracking-widest">About</span>
+          </button>
+      </nav>
+      </div>
+      
+      <div id="modal" class="fixed inset-0 z-[110] bg-zinc-950 flex flex-col hidden translate-y-full transition-transform duration-300"></div>
+      <script>
+      const SITES = [
+          {
+        id: "1win",
+        name: "1Win",
+        logo: "https://logo.clearbit.com/1win.pro",
+        url: "https://1win.pro/",
+        rating: 3.9,
+        desc: "International platform known for high bonuses.",
+        lic: ["Curacao"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "Crypto"],
+          },
+          {
+        id: "1xbet",
+        name: "1xBet",
+        logo: "https://logo.clearbit.com/1xbet.com",
+        url: "https://1xbet.com.gh/",
+        rating: 4.5,
+        desc: "Global giant with massive markets.",
+        lic: ["Ghana", "Curacao"],
+        cats: ["Sports", "Casino"],
+        pay: ["MoMo", "Visa"],
+          },
+          {
+        id: "bet365",
+        name: "bet365",
+        logo: "https://logo.clearbit.com/bet365.com",
+        url: "https://www.bet365.com/",
+        rating: 4.9,
+        desc: "Global leader in live betting.",
+        lic: ["UKGC"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "betway",
+        name: "Betway",
+        logo: "https://logo.clearbit.com/betway.com",
+        url: "https://www.betway.com.gh/",
+        rating: 4.7,
+        desc: "Trusted international brand in Ghana.",
+        lic: ["Ghana", "UKGC"],
+        cats: ["Sports", "Esports"],
+        pay: ["MoMo", "Visa"],
+          },
+          {
+        id: "stake",
+        name: "Stake",
+        logo: "https://logo.clearbit.com/stake.com",
+        url: "https://stake.com/",
+        rating: 4.7,
+        desc: "Leading crypto-friendly sportsbook.",
+        lic: ["Curacao"],
+        cats: ["Sports", "Casino"],
+        pay: ["Crypto"],
+          },
+          {
+        id: "sportybet",
+        name: "SportyBet",
+        logo: "https://logo.clearbit.com/sportybet.com",
+        url: "https://www.sportybet.com/gh/",
+        rating: 4.8,
+        desc: "Popular in Ghana with fast MoMo payouts.",
+        lic: ["Ghana"],
+        cats: ["Sports", "Live"],
+        pay: ["MoMo"],
+          },
+          {
+        id: "betano",
+        name: "Betano",
+        logo: "https://logo.clearbit.com/betano.com",
+        url: "https://www.betano.com.gh/",
+        rating: 4.9,
+        desc: "Premium mobile experience.",
+        lic: ["Ghana"],
+        cats: ["Sports", "Casino"],
+        pay: ["MoMo"],
+          },
+          {
+        id: "pinnacle",
+        name: "Pinnacle",
+        logo: "https://logo.clearbit.com/pinnacle.com",
+        url: "https://www.pinnacle.com/",
+        rating: 4.9,
+        desc: "Highest odds for sharp bettors.",
+        lic: ["MGA", "Curacao"],
+        cats: ["Sports", "Esports"],
+        pay: ["Visa", "Crypto"],
+          },
+          {
+        id: "williamhill",
+        name: "William Hill",
+        logo: "https://logo.clearbit.com/williamhill.com",
+        url: "https://www.williamhill.com/",
+        rating: 4.8,
+        desc: "Trusted name in global betting.",
+        lic: ["UKGC"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "draftkings",
+        name: "DraftKings",
+        logo: "https://logo.clearbit.com/draftkings.com",
+        url: "https://www.draftkings.com/",
+        rating: 4.8,
+        desc: "US powerhouse sportsbook.",
+        lic: ["US State Boards"],
+        cats: ["Sports", "DFS"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "fanduel",
+        name: "FanDuel",
+        logo: "https://logo.clearbit.com/fanduel.com",
+        url: "https://www.fanduel.com/",
+        rating: 4.8,
+        desc: "Major US app with great interface.",
+        lic: ["US State Boards"],
+        cats: ["Sports", "DFS"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "888sport",
+        name: "888sport",
+        logo: "https://logo.clearbit.com/888sport.com",
+        url: "https://www.888sport.com/",
+        rating: 4.7,
+        desc: "Award-winning global sportsbook.",
+        lic: ["UKGC"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "unibet",
+        name: "Unibet",
+        logo: "https://logo.clearbit.com/unibet.com",
+        url: "https://www.unibet.com/",
+        rating: 4.7,
+        desc: "Massive European brand.",
+        lic: ["UKGC", "MGA"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "Trustly"],
+          },
+          {
+        id: "leovegas",
+        name: "LeoVegas",
+        logo: "https://logo.clearbit.com/leovegas.com",
+        url: "https://www.leovegas.com/",
+        rating: 4.7,
+        desc: "King of Mobile for sports.",
+        lic: ["UKGC", "MGA"],
+        cats: ["Casino", "Sports"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "mrgreen",
+        name: "Mr Green",
+        logo: "https://logo.clearbit.com/mrgreen.com",
+        url: "https://www.mrgreen.com/",
+        rating: 4.7,
+        desc: "Focused on responsible gaming.",
+        lic: ["UKGC", "MGA"],
+        cats: ["Casino", "Sports"],
+        pay: ["Visa", "Trustly"],
+          },
+          {
+        id: "betsson",
+        name: "Betsson",
+        logo: "https://logo.clearbit.com/betsson.com",
+        url: "https://www.betsson.com/",
+        rating: 4.8,
+        desc: "Trusted brand globally.",
+        lic: ["UKGC", "MGA"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "Skrill"],
+          },
+          {
+        id: "paddypower",
+        name: "Paddy Power",
+        logo: "https://logo.clearbit.com/paddypower.com",
+        url: "https://www.paddypower.com/",
+        rating: 4.7,
+        desc: "Famous for cheeky marketing.",
+        lic: ["UKGC", "MGA"],
+        cats: ["Sports", "Bingo"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "skybet",
+        name: "Sky Bet",
+        logo: "https://logo.clearbit.com/skybet.com",
+        url: "https://www.skybet.com/",
+        rating: 4.8,
+        desc: "Integrated with Sky Sports.",
+        lic: ["UKGC"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "ladbrokes",
+        name: "Ladbrokes",
+        logo: "https://logo.clearbit.com/ladbrokes.com",
+        url: "https://www.ladbrokes.com/",
+        rating: 4.6,
+        desc: "Giant of the UK industry.",
+        lic: ["UKGC"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "coral",
+        name: "Coral",
+        logo: "https://logo.clearbit.com/coral.co.uk",
+        url: "https://www.coral.co.uk/",
+        rating: 4.5,
+        desc: "Top-tier UK experience.",
+        lic: ["UKGC"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "22bet",
+        name: "22Bet",
+        logo: "https://logo.clearbit.com/22bet.com",
+        url: "https://22bet.com.gh/",
+        rating: 4.4,
+        desc: "Wide range of markets.",
+        lic: ["Ghana", "Curacao"],
+        cats: ["Sports", "Virtuals"],
+        pay: ["MoMo", "Visa"],
+          },
+          {
+        id: "melbet",
+        name: "Melbet",
+        logo: "https://logo.clearbit.com/melbet.com",
+        url: "https://melbet.com.gh/",
+        rating: 4.2,
+        desc: "Extensive sportsbook.",
+        lic: ["Ghana", "Curacao"],
+        cats: ["Sports", "Casino"],
+        pay: ["MoMo", "Visa"],
+          },
+          {
+        id: "msport",
+        name: "MSport",
+        logo: "https://logo.clearbit.com/msport.com",
+        url: "https://www.msport.com/gh/",
+        rating: 4.3,
+        desc: "Fast-growing sportsbook.",
+        lic: ["Ghana"],
+        cats: ["Sports", "Jackpot"],
+        pay: ["MoMo"],
+          },
+          {
+        id: "betpawa",
+        name: "Betpawa",
+        logo: "https://logo.clearbit.com/betpawa.com",
+        url: "https://www.betpawa.com.gh/",
+        rating: 4.6,
+        desc: "Low minimum stakes.",
+        lic: ["Ghana"],
+        cats: ["Sports", "Virtuals"],
+        pay: ["MoMo"],
+          },
+          {
+        id: "premierbet",
+        name: "Premier Bet",
+        logo: "https://logo.clearbit.com/premierbet.com",
+        url: "https://www.premierbet.com.gh/",
+        rating: 4.5,
+        desc: "Leading African company.",
+        lic: ["Ghana"],
+        cats: ["Sports", "Lotto"],
+        pay: ["MoMo"],
+          },
+          {
+        id: "soccabet",
+        name: "Soccabet",
+        logo: "https://logo.clearbit.com/soccabet.com",
+        url: "https://www.soccabet.com/",
+        rating: 4.4,
+        desc: "Reliable Ghanaian platform.",
+        lic: ["Ghana"],
+        cats: ["Sports", "Virtuals"],
+        pay: ["MoMo"],
+          },
+          {
+        id: "betika",
+        name: "Betika",
+        logo: "https://logo.clearbit.com/betika.com",
+        url: "https://www.betika.com.gh/",
+        rating: 4.3,
+        desc: "Kenyan giant in Ghana.",
+        lic: ["Ghana"],
+        cats: ["Sports", "Jackpot"],
+        pay: ["MoMo"],
+          },
+          {
+        id: "bwin",
+        name: "bwin",
+        logo: "https://logo.clearbit.com/bwin.com",
+        url: "https://www.bwin.com/",
+        rating: 4.6,
+        desc: "Massive range of sports.",
+        lic: ["UKGC", "Gibraltar"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "betfair",
+        name: "Betfair",
+        logo: "https://logo.clearbit.com/betfair.com",
+        url: "https://www.betfair.com/",
+        rating: 4.8,
+        desc: "World's largest exchange.",
+        lic: ["UKGC", "MGA"],
+        cats: ["Exchange", "Sports"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "tipico",
+        name: "Tipico",
+        logo: "https://logo.clearbit.com/tipico.com",
+        url: "https://www.tipico.com/",
+        rating: 4.8,
+        desc: "Market leader in Germany.",
+        lic: ["MGA"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "betking",
+        name: "BetKing",
+        logo: "https://logo.clearbit.com/betking.com",
+        url: "https://www.betking.com/",
+        rating: 4.5,
+        desc: "Leading African sportsbook.",
+        lic: ["Ghana", "Nigeria"],
+        cats: ["Sports", "Virtuals"],
+        pay: ["MoMo", "Visa"],
+          },
+          {
+        id: "betboro",
+        name: "Betboro",
+        logo: "https://logo.clearbit.com/betboro.com.gh",
+        url: "https://www.betboro.com.gh/",
+        rating: 4.4,
+        desc: "High odds and great markets.",
+        lic: ["Ghana"],
+        cats: ["Sports", "Casino"],
+        pay: ["MoMo"],
+          },
+          {
+        id: "mybet",
+        name: "Mybet.africa",
+        logo: "https://logo.clearbit.com/mybet.africa",
+        url: "https://www.mybet.africa/",
+        rating: 4.3,
+        desc: "Ghanaian focused platform.",
+        lic: ["Ghana"],
+        cats: ["Sports", "Casino"],
+        pay: ["MoMo"],
+          },
+          {
+        id: "bangbet",
+        name: "Bangbet",
+        logo: "https://logo.clearbit.com/bangbet.com",
+        url: "https://www.bangbet.com.gh/",
+        rating: 4.2,
+        desc: "Fast and reliable mobile app.",
+        lic: ["Ghana", "Nigeria"],
+        cats: ["Sports", "Casino"],
+        pay: ["MoMo"],
+          },
+          {
+        id: "betwinner",
+        name: "BetWinner",
+        logo: "https://logo.clearbit.com/betwinner.com",
+        url: "https://betwinner.com/",
+        rating: 4.3,
+        desc: "Huge variety of betting options.",
+        lic: ["Curacao"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "Crypto"],
+          },
+          {
+        id: "megapari",
+        name: "Megapari",
+        logo: "https://logo.clearbit.com/megapari.com",
+        url: "https://megapari.com/",
+        rating: 4.1,
+        desc: "Modern platform with great bonuses.",
+        lic: ["Curacao"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "Crypto"],
+          },
+          {
+        id: "parimatch",
+        name: "Parimatch",
+        logo: "https://logo.clearbit.com/parimatch.com",
+        url: "https://parimatch.com/",
+        rating: 4.6,
+        desc: "Global brand with great tech.",
+        lic: ["Curacao", "UKGC"],
+        cats: ["Sports", "Esports"],
+        pay: ["Visa", "Crypto"],
+          },
+          {
+        id: "betclic",
+        name: "Betclic",
+        logo: "https://logo.clearbit.com/betclic.com",
+        url: "https://www.betclic.com/",
+        rating: 4.5,
+        desc: "Popular European sportsbook.",
+        lic: ["France", "MGA"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "marathonbet",
+        name: "Marathonbet",
+        logo: "https://logo.clearbit.com/marathonbet.com",
+        url: "https://www.marathonbet.com/",
+        rating: 4.7,
+        desc: "Known for very low margins.",
+        lic: ["Curacao", "MGA"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "Crypto"],
+          },
+          {
+        id: "betvictor",
+        name: "BetVictor",
+        logo: "https://logo.clearbit.com/betvictor.com",
+        url: "https://www.betvictor.com/",
+        rating: 4.7,
+        desc: "Long-standing UK bookmaker.",
+        lic: ["UKGC"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "mansionbet",
+        name: "MansionBet",
+        logo: "https://logo.clearbit.com/mansionbet.com",
+        url: "https://www.mansionbet.com/",
+        rating: 4.4,
+        desc: "Great UK sports coverage.",
+        lic: ["UKGC"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "grosvenor",
+        name: "Grosvenor",
+        logo: "https://logo.clearbit.com/grosvenorcasinos.com",
+        url: "https://www.grosvenorcasinos.com/",
+        rating: 4.5,
+        desc: "Premium UK casino and sports.",
+        lic: ["UKGC"],
+        cats: ["Casino", "Sports"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "quinnbet",
+        name: "QuinnBet",
+        logo: "https://logo.clearbit.com/quinnbet.com",
+        url: "https://www.quinnbet.com/",
+        rating: 4.3,
+        desc: "Rising star in UK/Ireland.",
+        lic: ["UKGC"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "boylesports",
+        name: "Boylesports",
+        logo: "https://logo.clearbit.com/boylesports.com",
+        url: "https://www.boylesports.com/",
+        rating: 4.6,
+        desc: "Ireland's largest independent.",
+        lic: ["UKGC", "Gibraltar"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "virginbet",
+        name: "Virgin Bet",
+        logo: "https://logo.clearbit.com/virginbet.com",
+        url: "https://www.virginbet.com/",
+        rating: 4.5,
+        desc: "Sleek mobile-first UK app.",
+        lic: ["UKGC"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "spreadex",
+        name: "Spreadex",
+        logo: "https://logo.clearbit.com/spreadex.com",
+        url: "https://www.spreadex.com/",
+        rating: 4.4,
+        desc: "Unique spread betting platform.",
+        lic: ["UKGC"],
+        cats: ["Sports", "Financials"],
+        pay: ["Visa", "Bank"],
+          },
+          {
+        id: "sportingbet",
+        name: "Sportingbet",
+        logo: "https://logo.clearbit.com/sportingbet.com",
+        url: "https://www.sportingbet.com/",
+        rating: 4.5,
+        desc: "Global sports betting pioneer.",
+        lic: ["UKGC", "MGA"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "interwetten",
+        name: "Interwetten",
+        logo: "https://logo.clearbit.com/interwetten.com",
+        url: "https://www.interwetten.com/",
+        rating: 4.6,
+        desc: "First to go online in Europe.",
+        lic: ["MGA"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "Trustly"],
+          },
+          {
+        id: "coolbet",
+        name: "Coolbet",
+        logo: "https://logo.clearbit.com/coolbet.com",
+        url: "https://www.coolbet.com/",
+        rating: 4.8,
+        desc: "Transparent and user-friendly.",
+        lic: ["MGA"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "Trustly"],
+          },
+          {
+        id: "bodog",
+        name: "Bodog",
+        logo: "https://logo.clearbit.com/bodog.eu",
+        url: "https://www.bodog.eu/",
+        rating: 4.4,
+        desc: "Major brand in Canada and Asia.",
+        lic: ["Antigua"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "Crypto"],
+          },
+          {
+        id: "betonline",
+        name: "BetOnline",
+        logo: "https://logo.clearbit.com/betonline.ag",
+        url: "https://www.betonline.ag/",
+        rating: 4.5,
+        desc: "Leading US-facing platform.",
+        lic: ["Panama"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "Crypto"],
+          },
+          {
+        id: "bovada",
+        name: "Bovada",
+        logo: "https://logo.clearbit.com/bovada.lv",
+        url: "https://www.bovada.lv/",
+        rating: 4.6,
+        desc: "Most popular US sportsbook.",
+        lic: ["Curacao"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "Crypto"],
+          },
+          {
+        id: "betmgm",
+        name: "BetMGM",
+        logo: "https://logo.clearbit.com/betmgm.com",
+        url: "https://www.betmgm.com/",
+        rating: 4.8,
+        desc: "Premium US betting experience.",
+        lic: ["US State Boards"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "caesars",
+        name: "Caesars",
+        logo: "https://logo.clearbit.com/williamhill.us",
+        url: "https://www.caesars.com/sportsbook-and-casino",
+        rating: 4.7,
+        desc: "Legendary US casino brand.",
+        lic: ["US State Boards"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "betrivers",
+        name: "BetRivers",
+        logo: "https://logo.clearbit.com/betrivers.com",
+        url: "https://www.betrivers.com/",
+        rating: 4.4,
+        desc: "Solid US sportsbook app.",
+        lic: ["US State Boards"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "pointsbet",
+        name: "PointsBet",
+        logo: "https://logo.clearbit.com/pointsbet.com",
+        url: "https://www.pointsbet.com/",
+        rating: 4.6,
+        desc: "Innovative points betting.",
+        lic: ["US State Boards", "Australia"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "betfred",
+        name: "Betfred",
+        logo: "https://logo.clearbit.com/betfred.com",
+        url: "https://www.betfred.com/",
+        rating: 4.5,
+        desc: "The Bonus King of UK.",
+        lic: ["UKGC"],
+        cats: ["Sports", "Lotto"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "tote",
+        name: "Tote",
+        logo: "https://logo.clearbit.com/tote.co.uk",
+        url: "https://www.tote.co.uk/",
+        rating: 4.4,
+        desc: "UK's pool betting specialist.",
+        lic: ["UKGC"],
+        cats: ["Sports", "Racing"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "smarkets",
+        name: "Smarkets",
+        logo: "https://logo.clearbit.com/smarkets.com",
+        url: "https://smarkets.com/",
+        rating: 4.7,
+        desc: "Modern betting exchange.",
+        lic: ["UKGC", "MGA"],
+        cats: ["Exchange", "Sports"],
+        pay: ["Visa", "Trustly"],
+          },
+          {
+        id: "matchbook",
+        name: "Matchbook",
+        logo: "https://logo.clearbit.com/matchbook.com",
+        url: "https://www.matchbook.com/",
+        rating: 4.5,
+        desc: "Low commission exchange.",
+        lic: ["UKGC", "MGA"],
+        cats: ["Exchange", "Sports"],
+        pay: ["Visa", "Skrill"],
+          },
+          {
+        id: "cloudbet",
+        name: "Cloudbet",
+        logo: "https://logo.clearbit.com/cloudbet.com",
+        url: "https://www.cloudbet.com/",
+        rating: 4.6,
+        desc: "Top-tier crypto sportsbook.",
+        lic: ["Curacao"],
+        cats: ["Sports", "Casino"],
+        pay: ["Crypto"],
+          },
+          {
+        id: "bcgame",
+        name: "BC.Game",
+        logo: "https://logo.clearbit.com/bc.game",
+        url: "https://bc.game/",
+        rating: 4.4,
+        desc: "Massive crypto casino and sports.",
+        lic: ["Curacao"],
+        cats: ["Casino", "Sports"],
+        pay: ["Crypto"],
+          },
+          {
+        id: "roobet",
+        name: "Roobet",
+        logo: "https://logo.clearbit.com/roobet.com",
+        url: "https://roobet.com/",
+        rating: 4.3,
+        desc: "Popular crypto-first platform.",
+        lic: ["Curacao"],
+        cats: ["Casino", "Sports"],
+        pay: ["Crypto"],
+          },
+          {
+        id: "duelbits",
+        name: "Duelbits",
+        logo: "https://logo.clearbit.com/duelbits.com",
+        url: "https://duelbits.com/",
+        rating: 4.2,
+        desc: "Crypto casino and sportsbook.",
+        lic: ["Curacao"],
+        cats: ["Casino", "Sports"],
+        pay: ["Crypto"],
+          },
+          {
+        id: "rollbit",
+        name: "Rollbit",
+        logo: "https://logo.clearbit.com/rollbit.com",
+        url: "https://rollbit.com/",
+        rating: 4.5,
+        desc: "Innovative crypto platform.",
+        lic: ["Curacao"],
+        cats: ["Casino", "Sports"],
+        pay: ["Crypto"],
+          },
+          {
+        id: "gamdom",
+        name: "Gamdom",
+        logo: "https://logo.clearbit.com/gamdom.com",
+        url: "https://gamdom.com/",
+        rating: 4.1,
+        desc: "Social crypto betting.",
+        lic: ["Curacao"],
+        cats: ["Casino", "Sports"],
+        pay: ["Crypto"],
+          },
+          {
+        id: "sportsbetio",
+        name: "Sportsbet.io",
+        logo: "https://logo.clearbit.com/sportsbet.io",
+        url: "https://sportsbet.io/",
+        rating: 4.7,
+        desc: "Official partner of major clubs.",
+        lic: ["Curacao"],
+        cats: ["Sports", "Casino"],
+        pay: ["Crypto"],
+          },
+          {
+        id: "netbet",
+        name: "NetBet",
+        logo: "https://logo.clearbit.com/netbet.com",
+        url: "https://www.netbet.com/",
+        rating: 4.5,
+        desc: "Diverse markets and great casino.",
+        lic: ["UKGC", "MGA"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "karamba",
+        name: "Karamba",
+        logo: "https://logo.clearbit.com/karamba.com",
+        url: "https://www.karamba.com/",
+        rating: 4.3,
+        desc: "Fun and quirky betting experience.",
+        lic: ["UKGC", "MGA"],
+        cats: ["Casino", "Sports"],
+        pay: ["Visa", "Trustly"],
+          },
+          {
+        id: "betregal",
+        name: "BetRegal",
+        logo: "https://logo.clearbit.com/betregal.com",
+        url: "https://www.betregal.com/",
+        rating: 4.2,
+        desc: "Solid European sportsbook.",
+        lic: ["UKGC", "MGA"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "bethard",
+        name: "BetHard",
+        logo: "https://logo.clearbit.com/bethard.com",
+        url: "https://www.bethard.com/",
+        rating: 4.4,
+        desc: "Winners dare more.",
+        lic: ["MGA"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "Trustly"],
+          },
+          {
+        id: "comeon",
+        name: "ComeOn!",
+        logo: "https://logo.clearbit.com/comeon.com",
+        url: "https://www.comeon.com/",
+        rating: 4.5,
+        desc: "User-friendly and modern.",
+        lic: ["MGA"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "Skrill"],
+          },
+          {
+        id: "guts",
+        name: "Guts",
+        logo: "https://logo.clearbit.com/guts.com",
+        url: "https://www.guts.com/",
+        rating: 4.4,
+        desc: "No-nonsense betting and casino.",
+        lic: ["MGA"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "Neteller"],
+          },
+          {
+        id: "rizk",
+        name: "Rizk",
+        logo: "https://logo.clearbit.com/rizk.com",
+        url: "https://www.rizk.com/",
+        rating: 4.6,
+        desc: "Real rewards,no bullshit.",
+        lic: ["MGA"],
+        cats: ["Casino", "Sports"],
+        pay: ["Visa", "Trustly"],
+          },
+          {
+        id: "casumo",
+        name: "Casumo",
+        logo: "https://logo.clearbit.com/casumo.com",
+        url: "https://www.casumo.com/",
+        rating: 4.7,
+        desc: "Award-winning adventure casino.",
+        lic: ["UKGC", "MGA"],
+        cats: ["Casino", "Sports"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "playojo",
+        name: "PlayOJO",
+        logo: "https://logo.clearbit.com/playojo.com",
+        url: "https://www.playojo.com/",
+        rating: 4.8,
+        desc: "The fair casino with no wagering.",
+        lic: ["UKGC", "MGA"],
+        cats: ["Casino"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "videoslots",
+        name: "Videoslots",
+        logo: "https://logo.clearbit.com/videoslots.com",
+        url: "https://www.videoslots.com/",
+        rating: 4.7,
+        desc: "World's largest online casino.",
+        lic: ["UKGC", "MGA"],
+        cats: ["Casino"],
+        pay: ["Visa", "Trustly"],
+          },
+          {
+        id: "pokerstars",
+        name: "PokerStars Sports",
+        logo: "https://logo.clearbit.com/pokerstars.com",
+        url: "https://www.pokerstars.com/sports/",
+        rating: 4.6,
+        desc: "Global leader in poker and sports.",
+        lic: ["UKGC", "MGA"],
+        cats: ["Sports", "Poker"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "betathome",
+        name: "Bet-at-home",
+        logo: "https://logo.clearbit.com/bet-at-home.com",
+        url: "https://www.bet-at-home.com/",
+        rating: 4.3,
+        desc: "Classic European bookmaker.",
+        lic: ["MGA"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "Bank"],
+          },
+          {
+        id: "expekt",
+        name: "Expekt",
+        logo: "https://logo.clearbit.com/expekt.com",
+        url: "https://www.expekt.com/",
+        rating: 4.4,
+        desc: "Strong presence in Northern Europe.",
+        lic: ["MGA"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "Trustly"],
+          },
+          {
+        id: "nordicbet",
+        name: "NordicBet",
+        logo: "https://logo.clearbit.com/nordicbet.com",
+        url: "https://www.nordicbet.com/",
+        rating: 4.5,
+        desc: "Focused on Nordic sports.",
+        lic: ["MGA"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "Skrill"],
+          },
+          {
+        id: "betsafe",
+        name: "Betsafe",
+        logo: "https://logo.clearbit.com/betsafe.com",
+        url: "https://www.betsafe.com/",
+        rating: 4.6,
+        desc: "In it to win it.",
+        lic: ["UKGC", "MGA"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "PayPal"],
+          },
+          {
+        id: "odibets",
+        name: "Odibets",
+        logo: "https://logo.clearbit.com/odibets.com",
+        url: "https://odibets.com.gh/",
+        rating: 4.2,
+        desc: "Fast and lightweight mobile site.",
+        lic: ["Ghana", "Kenya"],
+        cats: ["Sports", "Virtuals"],
+        pay: ["MoMo"],
+          },
+          {
+        id: "mozzartbet",
+        name: "Mozzartbet",
+        logo: "https://logo.clearbit.com/mozzartbet.com",
+        url: "https://www.mozzartbet.com.gh/",
+        rating: 4.3,
+        desc: "Great bonuses and daily jackpots.",
+        lic: ["Ghana", "Kenya"],
+        cats: ["Sports", "Casino"],
+        pay: ["MoMo"],
+          },
+          {
+        id: "galsport",
+        name: "Gal Sport Betting",
+        logo: "https://logo.clearbit.com/gsb.co.ug",
+        url: "https://www.gsb.com.gh/",
+        rating: 4.1,
+        desc: "Major player in African markets.",
+        lic: ["Ghana", "Uganda"],
+        cats: ["Sports", "Casino"],
+        pay: ["MoMo"],
+          },
+          {
+        id: "sahara",
+        name: "Sahara Games",
+        logo: "https://logo.clearbit.com/saharagames.com",
+        url: "https://saharagames.com/",
+        rating: 4.0,
+        desc: "Focused on African sports betting.",
+        lic: ["Ghana", "Kenya"],
+        cats: ["Sports", "Casino"],
+        pay: ["MoMo"],
+          },
+          {
+        id: "supabets",
+        name: "Supabets",
+        logo: "https://logo.clearbit.com/supabets.com",
+        url: "https://www.supabets.com.gh/",
+        rating: 4.2,
+        desc: "Extensive betting options in Africa.",
+        lic: ["Ghana", "South Africa"],
+        cats: ["Sports", "Casino"],
+        pay: ["MoMo"],
+          },
+          {
+        id: "hollywoodbets",
+        name: "Hollywoodbets",
+        logo: "https://logo.clearbit.com/hollywoodbets.net",
+        url: "https://www.hollywoodbets.net/",
+        rating: 4.4,
+        desc: "Leading South African bookmaker.",
+        lic: ["South Africa", "UKGC"],
+        cats: ["Sports", "Racing"],
+        pay: ["Visa", "Bank"],
+          },
+          {
+        id: "sunbet",
+        name: "Sunbet",
+        logo: "https://logo.clearbit.com/sunbet.co.za",
+        url: "https://www.sunbet.co.za/",
+        rating: 4.5,
+        desc: "Premium South African experience.",
+        lic: ["South Africa"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "Bank"],
+          },
+          {
+        id: "wsb",
+        name: "World Sports Betting",
+        logo: "https://logo.clearbit.com/wsb.co.za",
+        url: "https://www.wsb.co.za/",
+        rating: 4.4,
+        desc: "Huge range of markets in SA.",
+        lic: ["South Africa"],
+        cats: ["Sports", "Racing"],
+        pay: ["Visa", "Bank"],
+          },
+          {
+        id: "betway_za",
+        name: "Betway South Africa",
+        logo: "https://logo.clearbit.com/betway.co.za",
+        url: "https://www.betway.co.za/",
+        rating: 4.7,
+        desc: "Top choice for SA bettors.",
+        lic: ["South Africa"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "Bank"],
+          },
+          {
+        id: "sportingbet_za",
+        name: "Sportingbet SA",
+        logo: "https://logo.clearbit.com/sportingbet.co.za",
+        url: "https://www.sportingbet.co.za/",
+        rating: 4.6,
+        desc: "Trusted name in South Africa.",
+        lic: ["South Africa"],
+        cats: ["Sports", "Casino"],
+        pay: ["Visa", "Bank"],
+          },
+          {
+        id: "football",
+        name: "Football.com",
+        logo: "https://logo.clearbit.com/football.com",
+        url: "https://www.football.com/",
+        rating: 4.5,
+        desc: "Global football betting and news platform.",
+        lic: ["Curacao"],
+        cats: ["Sports", "Live"],
+        pay: ["Visa", "Mastercard"],
+          },
+      ].sort((a, b) => a.name.localeCompare(b.name));
+      let favs = JSON.parse(localStorage.getItem("bethub-favs") || "[]");
+      let isGH = false;
+      let activeTab = "discover";
+      let activeCat = "All";
+      let currentUser = localStorage.getItem("bethub-user");
+      let fingerprintEnabled = localStorage.getItem("bethub-fingerprint-enabled") === "true";
+      let authMode = "login";
+      function setLoginMode(mode) {
+          authMode = mode;
+          const isLogin = mode === "login";
+          // UI Updates
+          document.getElementById("login-title").innerText = isLogin ? "Welcome Back" : "Create Account";
+          document.getElementById("login-subtitle").innerText = isLogin ? "Secure access to your betting directory" : "Join the ultimate betting directory today";
+          document.getElementById("auth-btn-text").innerText = isLogin ? "Sign In" : "Create Account";
+          document.getElementById("confirm-pass-container").classList.toggle("hidden", isLogin);
+          // Toggle Button Styles
+          document.getElementById("mode-login").className = isLogin
+        ? "flex-1 py-2 text-xs font-bold rounded-lg transition-all bg-zinc-800 text-white"
+        : "flex-1 py-2 text-xs font-bold rounded-lg transition-all text-zinc-500 hover:text-zinc-300";
+          document.getElementById("mode-signup").className = !isLogin
+        ? "flex-1 py-2 text-xs font-bold rounded-lg transition-all bg-zinc-800 text-white"
+        : "flex-1 py-2 text-xs font-bold rounded-lg transition-all text-zinc-500 hover:text-zinc-300";
+          lucide.createIcons();
+      }
+      function handleAuth() {
+          const email = document.getElementById("login-email").value;
+          const password = document.getElementById("login-password").value;
+          const confirmPass = document.getElementById("login-confirm-password").value;
+          const remember = document.getElementById("remember-password").checked;
+          const overlay = document.getElementById("auth-overlay");
+          const overlayText = document.getElementById("auth-overlay-text");
+          if (!email || !email.includes("@")) {
+        alert("Please enter a valid email address");
+        return;
+          }
+          if (!password || password.length < 4) {
+        alert("Password must be at least 4 characters");
+        return;
+          }
+          if (authMode === "signup") {
+        if (password !== confirmPass) {
+            alert("Passwords do not match");
+            return;
+        }
+          }
+          // Show Security Overlay
+          overlay.classList.remove("hidden");
+          overlayText.innerText = authMode === "login" ? "Decrypting Vault..." : "Generating Secure Keys...";
+          lucide.createIcons();
+          setTimeout(() => {
+        // Secure Vault Simulation
+        let vault = JSON.parse(localStorage.getItem("bethub-vault") || "{}");
+        // Encrypt password for storage (simulated)
+        const encryptedPass = btoa(password);
+        if (authMode === "login") {
+            if (!vault[email]) {
+        alert("No account found with this email. Please sign up.");
+        overlay.classList.add("hidden");
+        return;
+            }
+            // Compare against stored encrypted password
+            if (vault[email] !== encryptedPass) {
+        alert("Incorrect password");
+        overlay.classList.add("hidden");
+        return;
+            }
+            // Password correct, proceed to login
+            if (remember) {
+        localStorage.setItem(`bethub-pass-${email}`, btoa(password));
+            } else {
+        localStorage.removeItem(`bethub-pass-${email}`);
+            }
+            currentUser = email;
+            localStorage.setItem("bethub-user", email);
+            const displayEmail = document.getElementById("display-email");
+            if (displayEmail) displayEmail.innerText = email;
+            // Link fingerprint on first login
+            if (!fingerprintEnabled) {
+        if (confirm("Would you like to enable Biometric Login for this device?")) {
+            localStorage.setItem("bethub-fingerprint-enabled", "true");
+            fingerprintEnabled = true;
+        }
+            }
+            document.getElementById("login-screen").classList.add("hidden");
+            overlay.classList.add("hidden");
+            init();
+        } else {
+            if (vault[email]) {
+        alert("An account already exists with this email. Please login.");
+        overlay.classList.add("hidden");
+        return;
+            }
+            // Register with encrypted password
+            vault[email] = encryptedPass;
+            localStorage.setItem("bethub-vault", JSON.stringify(vault));
+            overlayText.innerText = "Vault Secured!";
+            setTimeout(() => {
+        overlay.classList.add("hidden");
+        alert("Account created successfully! Please login.");
+        setLoginMode("login");
+            }, 800);
+        }
+          }, 1500);
+      }
+      function recoverPassword() {
+          const email = document.getElementById("login-email").value;
+          if (!email || !email.includes("@")) {
+        alert("Please enter your email address in the Email field to recover your password.");
+        return;
+          }
+          let vault = JSON.parse(localStorage.getItem("bethub-vault") || "{}");
+          if (vault[email]) {
+        const decryptedPass = atob(vault[email]);
+        alert(`Recovery Email Sent (Simulated)!\n\nTo: ${email}\nYour password is: ${decryptedPass}`);
+          } else {
+        alert("No account found with this email address.");
+          }
+      }
+      function init() {
+          lucide.createIcons();
+          if (!currentUser) {
+        const savedUser = localStorage.getItem("bethub-user");
+        if (savedUser) {
+            document.getElementById("login-email").value = savedUser;
+            checkEmailVault();
+        }
+        document.getElementById("login-screen").classList.remove("hidden");
+        // Hide fingerprint button if not enabled yet
+        if (!fingerprintEnabled) {
+            document.getElementById("fingerprint-btn").classList.add("hidden");
+        }
+        return;
+          } else {
+        document.getElementById("login-screen").classList.add("hidden");
+          }
+          const displayEmail = document.getElementById("display-email");
+          if (displayEmail) displayEmail.innerText = currentUser;
+          if (localStorage.getItem("bethub-verified")) {
+        document.getElementById("app-container").classList.remove("hidden");
+        render();
+          } else {
+        document.getElementById("age-gate").classList.remove("hidden");
+          }
+      }
+      function checkEmailVault() {
+          const email = document.getElementById("login-email").value;
+          const savedPassEnc = localStorage.getItem(`bethub-pass-${email}`);
+          if (savedPassEnc) {
+        try {
+            document.getElementById("login-password").value = atob(savedPassEnc);
+            document.getElementById("remember-password").checked = true;
+        } catch (e) {
+            document.getElementById("login-password").value = "";
+        }
+          } else {
+        document.getElementById("login-password").value = "";
+        document.getElementById("remember-password").checked = false;
+          }
+      }
+      function handleFingerprintLogin() {
+          if (!fingerprintEnabled) return;
+          // Simulated Fingerprint Prompt
+          const btn = document.getElementById("fingerprint-btn");
+          const originalContent = btn.innerHTML;
+          btn.innerHTML = `<i data-lucide="loader-2" class="w-6 h-6 animate-spin text-emerald-500"></i> Authenticating...`;
+          lucide.createIcons();
+          setTimeout(() => {
+        btn.innerHTML = originalContent;
+        lucide.createIcons();
+        // Success - auto-login with last known email
+        const savedEmail = localStorage.getItem("bethub-user");
+        if (savedEmail) {
+            currentUser = savedEmail;
+            const displayEmail = document.getElementById("display-email");
+            if (displayEmail) displayEmail.innerText = savedEmail;
+            document.getElementById("login-screen").classList.add("hidden");
+            init();
+        } else {
+            alert("No account linked to this fingerprint. Please login with email first.");
+        }
+          }, 1500);
+      }
+      function logout() {
+          localStorage.removeItem("bethub-user");
+          currentUser = null;
+          location.reload();
+      }
+      function verifyAge() {
+          localStorage.setItem("bethub-verified", "1");
+          document.getElementById("age-gate").classList.add("hidden");
+          document.getElementById("app-container").classList.remove("hidden");
+          render();
+      }
+      function switchTab(tab) {
+          ["discover", "favorites", "about"].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.add("hidden");
+        document.getElementById(`nav-${t}`).classList.replace("text-emerald-500", "text-zinc-500");
+          });
+          document.getElementById(`tab-${tab}`).classList.remove("hidden");
+          document.getElementById(`nav-${tab}`).classList.replace("text-zinc-500", "text-emerald-500");
+          activeTab = tab;
+          window.scrollTo(0, 0);
+          render();
+          lucide.createIcons();
+      }
+      function toggleFav(id, e) {
+          if (e) e.stopPropagation();
+          favs = favs.includes(id) ? favs.filter((f) => f !== id) : [...favs, id];
+          localStorage.setItem("bethub-favs", JSON.stringify(favs));
+          render();
+          if (!document.getElementById("modal").classList.contains("hidden")) openModal(id);
+      }
+      function detectLocation() {
+          const btn = document.getElementById("loc-btn");
+          btn.innerHTML = "Detecting...";
+          setTimeout(() => {
+        isGH = true;
+        btn.innerHTML = `<i data-lucide="check" class="w-3 h-3"></i> Ghana Detected`;
+        btn.classList.replace("bg-emerald-500/10", "bg-emerald-500");
+        btn.classList.replace("text-emerald-500", "text-white");
+        render();
+        lucide.createIcons();
+          }, 800);
+      }
+      function render() {
+          const query = document.getElementById("search").value.toLowerCase();
+          const list = document.getElementById(activeTab === "discover" ? "site-list" : "fav-list");
+          if (!list) return;
+          const cats = ["All", "Sports", "Casino", "Esports", "Virtuals", "Crypto"];
+          document.getElementById("cats").innerHTML = cats
+        .map(
+            (c) => `
+<button onclick="activeCat='${c}';render()" class="px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${activeCat === c ? "bg-emerald-500 text-white" : "bg-zinc-900 text-zinc-500 border border-zinc-800"}">${c}</button>
+`,
+        )
+        .join("");
+          const filtered = SITES.filter((s) => {
+        const matchesSearch =
+            s.name.toLowerCase().includes(query) ||
+            s.desc.toLowerCase().includes(query) ||
+            s.lic.some((l) => l.toLowerCase().includes(query) || (l === "Ghana" && query.includes("ggc"))) ||
+            s.pay.some((p) => p.toLowerCase().includes(query));
+        const matchesCat = activeCat === "All" || s.cats.some((c) => c.includes(activeCat));
+        const matchesTab = activeTab === "discover" || favs.includes(s.id);
+        return matchesSearch && matchesCat && matchesTab;
+          });
+          if (filtered.length === 0) {
+        list.innerHTML = `<div class="text-center py-20 text-zinc-600"><p>No sites found</p></div>`;
+          } else {
+        list.innerHTML = filtered
+            .map((s) => {
+        const isFav = favs.includes(s.id);
+        const isGGC = s.lic.includes("Ghana");
+        const highlight = isGH && isGGC;
+        return `
+<div onclick="openModal('${s.id}')" class="site-card bg-zinc-900 border ${highlight ? "border-emerald-500 ring-1 ring-emerald-500/50" : "border-zinc-800"} rounded-2xl overflow-hidden active:scale-[0.98] transition-all">
+<div class="p-4 flex gap-4">
+<div class="w-16 h-16 rounded-xl overflow-hidden bg-zinc-800 flex-shrink-0 relative">
+<div class="absolute inset-0 shimmer"></div>
+<img src="${s.logo}" 
+loading="lazy" 
+referrerpolicy="no-referrer"
+onload="this.parentElement.querySelector('.shimmer').style.display='none'; this.classList.remove('opacity-0')"
+class="w-full h-full object-cover relative z-1 opacity-0 transition-opacity duration-500 will-change-[opacity]" 
+onerror="this.style.display='none'; this.parentElement.querySelector('.shimmer').style.display='none'">
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-start">
+<h3 class="font-bold text-white truncate">${s.name}</h3>
+<div class="flex items-center gap-1 text-yellow-500 text-xs font-bold"><i data-lucide="star" class="w-3 h-3 fill-current"></i> ${s.rating}</div>
+</div>
+<p class="text-zinc-500 text-xs line-clamp-2 mt-1">${s.desc}</p>
+<div class="flex gap-2 mt-3 flex-wrap">
+${isGGC ? '<span class="text-[10px] font-bold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded uppercase flex items-center gap-1"><i data-lucide="shield-check" class="w-3 h-3"></i> GGC Licensed</span>' : ""}
+<span class="text-[10px] font-bold text-zinc-500 bg-zinc-800 px-2 py-0.5 rounded uppercase">${s.cats[0]}</span>
+${s.pay.includes("Crypto") ? '<span class="text-[10px] font-bold text-blue-400 bg-blue-400/10 px-2 py-0.5 rounded uppercase flex items-center gap-1"><i data-lucide="bitcoin" class="w-3 h-3"></i> Crypto</span>' : ""}
+${s.pay.includes("MoMo") ? '<span class="text-[10px] font-bold text-yellow-500 bg-yellow-500/10 px-2 py-0.5 rounded uppercase flex items-center gap-1"><i data-lucide="smartphone" class="w-3 h-3"></i> MoMo</span>' : ""}
+</div>
+</div>
+</div>
+<div class="px-4 py-3 bg-zinc-950/50 border-t border-zinc-800 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<button onclick="toggleFav('${s.id}', event)" class="p-2 rounded-lg ${isFav ? "text-rose-500 bg-rose-500/10" : "text-zinc-600 hover:text-rose-500 transition-colors"}"><i data-lucide="heart" class="w-5 h-5 ${isFav ? "fill-current" : ""}"></i></button>
+<button onclick="openModal('${s.id}')" class="text-[10px] font-bold text-zinc-500 hover:text-white uppercase tracking-wider transition-colors">More Details</button>
+</div>
+<button onclick="event.stopPropagation(); window.open('${s.url}', '_blank')" class="flex items-center gap-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold rounded-lg transition-all shadow-lg shadow-emerald-500/20 active:scale-95">Visit Site <i data-lucide="shield-check" class="w-3 h-3"></i></button>
+</div>
+</div>
+`;
+            })
+            .join("");
+          }
+          lucide.createIcons();
+      }
+      function openModal(id) {
+          const s = SITES.find((site) => site.id === id);
+          const m = document.getElementById("modal");
+          const isFav = favs.includes(s.id);
+          m.innerHTML = `
+<div class="p-4 flex items-center justify-between border-b border-zinc-800">
+<button onclick="closeModal()" class="p-2 text-zinc-500"><i data-lucide="x" class="w-6 h-6"></i></button>
+<span class="font-bold text-white">Site Details</span>
+<button onclick="toggleFav('${s.id}')" class="p-2 ${isFav ? "text-rose-500" : "text-zinc-500"}"><i data-lucide="heart" class="w-6 h-6 ${isFav ? "fill-current" : ""}"></i></button>
+</div>
+<div class="flex-1 overflow-y-auto p-6 space-y-8">
+<div class="flex gap-6 items-center">
+<div class="w-24 h-24 rounded-3xl border border-zinc-800 bg-zinc-900 overflow-hidden relative shadow-2xl">
+<div class="absolute inset-0 shimmer"></div>
+<img src="${s.logo}" 
+referrerpolicy="no-referrer" 
+onload="this.parentElement.querySelector('.shimmer').style.display='none'; this.classList.remove('opacity-0')"
+class="w-full h-full object-cover relative z-1 opacity-0 transition-opacity duration-500 will-change-[opacity]">
+</div>
+<div class="flex-1">
+<h1 class="text-3xl font-bold text-white leading-tight">${s.name}</h1>
+<div class="flex items-center gap-4 mt-2">
+<div class="flex items-center gap-1 text-yellow-500 font-bold"><i data-lucide="star" class="w-5 h-5 fill-current"></i> ${s.rating}</div>
+<div class="text-zinc-500 text-sm border-l border-zinc-800 pl-4 flex items-center gap-1"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i> Verified</div>
+</div>
+</div>
+</div>
+<div class="space-y-6">
+<div class="bg-emerald-500/5 border border-emerald-500/20 rounded-2xl p-5 flex gap-4">
+<div class="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center flex-shrink-0">
+<i data-lucide="gift" class="w-6 h-6 text-emerald-500"></i>
+</div>
+<div>
+<p class="text-[10px] font-bold text-emerald-500 uppercase tracking-widest mb-1">Exclusive 2026 Offer</p>
+<p class="text-white text-sm font-medium">New players get specialized bonuses. Tap below to claim securely.</p>
+</div>
+</div>
+<div class="space-y-3">
+<h3 class="text-xs font-bold text-zinc-500 uppercase tracking-widest">About ${s.name}</h3>
+<p class="text-zinc-400 text-sm leading-relaxed">${s.desc}</p>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div class="bg-zinc-900/50 p-4 rounded-2xl border border-zinc-800/50">
+<h3 class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-3">Licenses</h3>
+<div class="flex flex-wrap gap-2">
+${s.lic
+  .map((l) => {
+      let icon = '<i data-lucide="shield" class="w-3 h-3 text-zinc-500"></i> ';
+      if (l === "Ghana") icon = '<i data-lucide="shield-check" class="w-3 h-3 text-emerald-500"></i> ';
+      return `<span class="px-2 py-1 bg-zinc-800 border border-zinc-700 rounded text-[10px] text-zinc-300 font-bold flex items-center gap-1">${icon}${l}</span>`;
+  })
+  .join("")}
+</div>
+</div>
+<div class="bg-zinc-900/50 p-4 rounded-2xl border border-zinc-800/50">
+<h3 class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-3">Payments</h3>
+<div class="flex flex-wrap gap-2">
+${s.pay
+  .map((p) => {
+      let icon = "";
+      if (p === "Crypto") icon = '<i data-lucide="bitcoin" class="w-3 h-3 text-blue-400"></i> ';
+      if (p === "MoMo") icon = '<i data-lucide="smartphone" class="w-3 h-3 text-yellow-500"></i> ';
+      if (p === "Visa") icon = '<i data-lucide="credit-card" class="w-3 h-3 text-emerald-500"></i> ';
+      if (p === "PayPal") icon = '<i data-lucide="wallet" class="w-3 h-3 text-indigo-400"></i> ';
+      return `<span class="px-2 py-1 bg-zinc-800 border border-zinc-700 rounded text-[10px] text-zinc-300 font-bold flex items-center gap-1">${icon}${p}</span>`;
+  })
+  .join("")}
+</div>
+</div>
+</div>
+<div class="bg-zinc-900/30 p-6 rounded-3xl border border-zinc-800/50 space-y-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center">
+<i data-lucide="lock" class="w-4 h-4 text-emerald-500"></i>
+</div>
+<span class="text-xs font-bold text-white uppercase tracking-wider">Escrow Transition</span>
+</div>
+<p class="text-xs text-zinc-500 leading-relaxed">By clicking the button below, you will be securely redirected to the official ${s.name} platform via our verified link system.</p>
+</div>
+</div>
+</div>
+<div class="p-6 border-t border-zinc-800 bg-zinc-950">
+<button onclick="window.open('${s.url}', '_blank')" class="w-full py-5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-2xl flex items-center justify-center gap-3 shadow-2xl shadow-emerald-500/20 transition-all active:scale-[0.98]">
+Proceed to Official Site <i data-lucide="arrow-right" class="w-5 h-5"></i>
+</button>
+</div>
+`;
+          m.classList.remove("hidden");
+          document.body.style.overflow = "hidden";
+          setTimeout(() => m.classList.replace("translate-y-full", "translate-y-0"), 10);
+          lucide.createIcons();
+      }
+      function closeModal() {
+          const m = document.getElementById("modal");
+          m.classList.replace("translate-y-0", "translate-y-full");
+          document.body.style.overflow = "";
+          setTimeout(() => m.classList.add("hidden"), 300);
+      }
+      window.onload = init;
+      </script>
+  </body>
+</html>

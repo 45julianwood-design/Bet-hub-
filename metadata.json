@@ -1,0 +1,5 @@
+{
+  "name": "BetHub Directory",
+  "description": "A comprehensive directory of licensed online betting sites in Ghana and globally, featuring advanced search, filtering, and geolocation-aware prioritization.",
+  "requestFramePermissions": ["geolocation"]
+}
